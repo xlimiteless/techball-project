@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="bg">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TechBall — Футболни резултати и статистики</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="navbar">
+    <div class="brand">
+      <span class="logo-dot">⚽</span>
+      <h1>TechBall</h1>
+      <span class="version-badge">v1.0 Full-Stack</span>
+    </div>
+    <nav class="nav-tabs">
+      <button class="tab-btn active" data-tab="matches">Мачове</button>
+      <button class="tab-btn" data-tab="standings">Класиране</button>
+      <button class="tab-btn" data-tab="teams">Отбори</button>
+      <button class="tab-btn" data-tab="players">Футболисти</button>
+      <button class="tab-btn admin-tab" data-tab="admin">Админ панел</button>
+    </nav>
+  </header>
+
+  <main class="container">
+    <!-- ТАБ 1: МАЧОВЕ -->
+    <section id="tab-matches" class="tab-panel active">
+      <div class="toolbar">
+        <h2>Футболни срещи (<span id="matches-count">0</span>)</h2>
+        <div class="filters">
+          <input type="text" id="match-search" placeholder="Търси отбор..." />
+          <select id="match-league-filter">
+            <option value="">Всички първенства</option>
+          </select>
+          <select id="match-status-filter">
+            <option value="">Всички статуси</option>
+            <option value="finished">Изиграни</option>
+            <option value="upcoming">Предстоящи</option>
+          </select>
+        </div>
+      </div>
+      <div id="matches-list" class="grid-list"></div>
+    </section>
+
+    <!-- ТАБ 2: КЛАСИРАНЕ -->
+    <section id="tab-standings" class="tab-panel">
+      <div class="toolbar">
+        <h2>Класиране по първенство</h2>
+        <select id="standings-league-select"></select>
+      </div>
+      <div class="table-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Отбор</th>
+              <th>М</th>
+              <th>П</th>
+              <th>Р</th>
+              <th>З</th>
+              <th>ГР</th>
+              <th>Точки</th>
+            </tr>
+          </thead>
+          <tbody id="standings-body"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ТАБ 3: ОТБОРИ -->
+    <section id="tab-teams" class="tab-panel">
+      <div class="toolbar">
+        <h2>Футболни отбори (<span id="teams-count">0</span>)</h2>
+        <div class="filters">
+          <input type="text" id="team-search" placeholder="Търси отбор или град..." />
+          <select id="team-league-filter">
+            <option value="">Всички първенства</option>
+          </select>
+        </div>
+      </div>
+      <div id="teams-list" class="cards-grid"></div>
+    </section>
+
+    <!-- ТАБ 4: ФУТБОЛИСТИ -->
+    <section id="tab-players" class="tab-panel">
+      <div class="toolbar">
+        <h2>Статистика на футболисти (<span id="players-count">0</span>)</h2>
+        <div class="filters">
+          <input type="text" id="player-search" placeholder="Търси футболист или отбор..." />
+          <select id="player-league-filter">
+            <option value="">Всички първенства</option>
+          </select>
+          <select id="player-position-filter">
+            <option value="">Всички позиции</option>
+            <option value="Вратар">Вратар</option>
+            <option value="Защитник">Защитник</option>
+            <option value="Полузащитник">Полузащитник</option>
+            <option value="Нападател">Нападател</option>
+          </select>
+        </div>
+      </div>
+      <div class="table-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Име</th>
+              <th>Отбор</th>
+              <th>Първенство</th>
+              <th>Позиция</th>
+              <th>Възраст</th>
+              <th>Голове</th>
+              <th>Асистенции</th>
+            </tr>
+          </thead>
+          <tbody id="players-body"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ТАБ 5: АДМИН ПАНЕЛ -->
+    <section id="tab-admin" class="tab-panel">
+      <div id="admin-login-box" class="auth-card">
+        <h2>Административен достъп</h2>
+        <p class="muted">Влезте с администраторски профил за управление на данните в реално време.</p>
+        <form id="login-form">
+          <input type="text" id="admin-user" placeholder="Потребител (admin)" value="admin" required />
+          <input type="password" id="admin-pass" placeholder="Парола (admin123)" value="admin123" required />
+          <button type="submit" class="btn-primary">Вход в панела</button>
+        </form>
+        <p id="login-error" class="error-msg"></p>
+      </div>
+
+      <div id="admin-dashboard" class="hidden">
+        <div class="toolbar">
+          <h2>Управление на данни (CRUD)</h2>
+          <button id="logout-btn" class="btn-danger">Изход</button>
+        </div>
+
+        <div class="admin-grid">
+          <div class="card">
+            <h3>Добави нова среща</h3>
+            <form id="add-match-form" class="stack-form">
+              <select id="new-match-league" required></select>
+              <select id="new-match-home" required></select>
+              <select id="new-match-away" required></select>
+              <input type="text" id="new-match-date" placeholder="Дата (напр. 2026-12-22 20:00)" required />
+              <select id="new-match-status">
+                <option value="upcoming">Предстоящ</option>
+                <option value="finished">Изигран</option>
+              </select>
+              <div class="score-inputs">
+                <input type="number" id="new-match-hscore" placeholder="Голове домакин" min="0" />
+                <input type="number" id="new-match-ascore" placeholder="Голове гост" min="0" />
+              </div>
+              <input type="text" id="new-match-details" placeholder="Детайли / голмайстори" />
+              <button type="submit" class="btn-primary">Запиши среща</button>
+            </form>
+          </div>
+
+          <div class="card">
+            <h3>Добави футболист</h3>
+            <form id="add-player-form" class="stack-form">
+              <input type="text" id="new-player-name" placeholder="Име и фамилия" required />
+              <select id="new-player-team" required></select>
+              <select id="new-player-pos">
+                <option value="Вратар">Вратар</option>
+                <option value="Защитник">Защитник</option>
+                <option value="Полузащитник">Полузащитник</option>
+                <option value="Нападател">Нападател</option>
+              </select>
+              <input type="number" id="new-player-age" placeholder="Възраст" value="23" min="16" max="45" />
+              <div class="score-inputs">
+                <input type="number" id="new-player-goals" placeholder="Голове" value="0" min="0" />
+                <input type="number" id="new-player-assists" placeholder="Асистенции" value="0" min="0" />
+              </div>
+              <button type="submit" class="btn-primary">Добави играч</button>
+            </form>
+          </div>
+        </div>
+
+        <div class="card mt-20">
+          <h3>Редакция и изтриване на срещи</h3>
+          <div id="admin-matches-list"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="toast" class="toast hidden"></div>
+  <script src="app.js"></script>
+</body>
+</html>
